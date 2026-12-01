@@ -1,0 +1,23 @@
+name: entry
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run entry
+        run: python3 main.py
+      - name: Show output
+        run: cat /output/entry.txt
+      - name: Check gate (UTF-8, 1-200 chars, single line)
+        run: |
+          python3 -c "s=open('/output/entry.txt',encoding='utf-8').read(); assert 1 <= len(s) <= 200 and '\n' not in s, len(s); print(f'entry.txt OK: {len(s)} chars')"
